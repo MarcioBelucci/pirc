@@ -75,12 +75,26 @@ class CompareTests(unittest.TestCase):
         self.assertIn('href="/">Voltar à seleção de produtos', body)
 
     def test_invalid_requests_and_missing_products(self):
-        for query, status in [
-            ("ids=1,no", 400),
-            ("ids=1,1", 400),
-            ("ids=1,2,3,4", 400),
-            ("ids=1,2&profile=unknown", 400),
-            ("ids=1,5,999", 404),
+        for query, status, message in [
+            ("ids=1,no", 400, "identificador de produto inválido"),
+            ("ids=1,1", 400, "dois a três produtos diferentes"),
+            ("ids=1,2,3,4", 400, "dois a três produtos diferentes"),
+            ("ids=1,2&profile=unknown", 400, "perfil de comparação disponível"),
+            ("ids=1,5,999", 404, "Página não encontrada"),
         ]:
             with self.subTest(query=query):
-                self.assertEqual(self.client.get("/compare?" + query).status_code, status)
+                response = self.client.get("/compare?" + query)
+                self.assertEqual(response.status_code, status)
+                body = response.get_data(as_text=True)
+                self.assertIn(message, body)
+                self.assertIn('href="/">Voltar à seleção de produtos', body)
+
+    def test_product_detail_and_missing_pages(self):
+        detail = self.client.get("/product/1")
+        self.assertEqual(detail.status_code, 200)
+        self.assertIn("<h1>Phone A</h1>", detail.get_data(as_text=True))
+        for path in ("/product/999", "/unknown"):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertEqual(response.status_code, 404)
+                self.assertIn("<h1>Página não encontrada</h1>", response.get_data(as_text=True))

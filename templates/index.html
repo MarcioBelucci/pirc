@@ -1,61 +1,35 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ShopWise-Index</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+{% extends "base.html" %}
+
+{% block scripts %}
     <script src="{{ url_for('static', filename='scripts/main.js') }}" defer></script>
-</head>
-<body>
-    <header>
-        <div class="header-inner">
-      <div class="brand">
-        <img src="" alt="" width="75" height="75">
-        <span>Comparador</span>
-      </div>
-      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="main-nav">☰ Menu</button>
-      <nav class="main-nav" id="main-nav" aria-label="Main navigation">
-        <ul>
-          <li><a href="/" aria-current="page">Home</a></li>
-          <li><a href="#">Posts</a></li>
-          <li><a href="#">Teste</a></li>
-          <li><a href="#">Teste 2</a></li>
-        </ul>
-      </nav>
-    </div>
-    </header>
-    <main>
-        <h1>Bem-vindo ao ShopWise</h1>
-        <p>Compare produtos da mesma categoria e encontre o melhor para você.</p>
-        <form action="/compare" method="get">
-            <h2>ShopWise - Produtos</h2>
-    
-            {% for product in products %}
-                <div>
-                    <h2>{{ product.name }}</h2>
-                    <p>{{ product.description }}</p>
-                    <p>Preço: R$ {{ product.price }}</p>
-                    <p>Categoria: {{ product.category }}</p>
-                    <p>Nota: {{ product.score }}</p>
-                </div>
-                <label>Selecionar produto<input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ product.category }}"></label>
-                <hr>
+{% endblock %}
+
+{% block content %}
+    <h1>Bem-vindo ao ShopWise</h1>
+    <p>Compare produtos da mesma categoria e encontre o melhor para você.</p>
+    <form action="{{ url_for('compare') }}" method="get">
+        <h2>ShopWise - Produtos</h2>
+
+        {% for product in products %}
+            <div>
+                <h2>{{ product.name }}</h2>
+                <p>{{ product.description }}</p>
+                <p>Preço: R$ {{ product.price }}</p>
+                <p>Categoria: {{ product.category }}</p>
+                <p>Nota: {{ product.score }}</p>
+            </div>
+            <label>Selecionar produto<input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ product.category }}"></label>
+            <hr>
+        {% endfor %}
+
+        <label for="comparison-profile">Perfil de comparação</label>
+        <select id="comparison-profile" name="profile">
+            {% for value, label in profile_labels.items() %}
+            <option value="{{ value }}"{% if value == "balanced" %} selected{% endif %}>{{ label }}</option>
             {% endfor %}
-        
-            <label for="comparison-profile">Perfil de comparação</label>
-            <select id="comparison-profile" name="profile">
-                {% for value, label in profile_labels.items() %}
-                <option value="{{ value }}"{% if value == "balanced" %} selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit" id="compare-btn" disabled>Comparar Produtos</button> 
-            <p>Selecione de 2 a 3 produtos da mesma categoria para comparar.</p>
-            <p id="comparison-feedback" role="status"></p>
-        </form>
-    </main>
-    <footer>
-        <p>&copy; 2023 ShopWise. Todos os direitos reservados.</p>
-    </footer>
-</body>
-</html>
+        </select>
+        <button type="submit" id="compare-btn" disabled>Comparar Produtos</button>
+        <p>Selecione de 2 a 3 produtos da mesma categoria para comparar.</p>
+        <p id="comparison-feedback" role="status"></p>
+    </form>
+{% endblock %}
