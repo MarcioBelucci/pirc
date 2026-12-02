@@ -11,3 +11,33 @@ class Product(db.Model):
     price = db.Column(db.Float, nullable=False)
     category = db.Column(db.String(50), nullable=False)
     score = db.Column(db.Float, nullable=True)
+
+
+class Listing(db.Model):
+    __tablename__ = "listings"
+    __table_args__ = (db.UniqueConstraint("marketplace", "external_id"),)
+
+    id = db.Column(db.Integer, primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), nullable=False, index=True)
+    marketplace = db.Column(db.String(30), nullable=False)
+    external_id = db.Column(db.String(40), nullable=False)
+    observations = db.relationship(
+        "PriceObservation",
+        order_by=lambda: (PriceObservation.observed_at.desc(), PriceObservation.id.desc()),
+        lazy="selectin",
+    )
+
+
+class PriceObservation(db.Model):
+    __tablename__ = "price_observations"
+    __table_args__ = (
+        db.Index("ix_price_observations_listing_time", "listing_id", "observed_at"),
+        db.CheckConstraint("amount_cents >= 0"),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    listing_id = db.Column(db.Integer, db.ForeignKey("listings.id"), nullable=False)
+    amount_cents = db.Column(db.BigInteger, nullable=False)
+    currency = db.Column(db.String(3), nullable=False)
+    # SQLite stores this timestamp without an offset. All observations use UTC.
+    observed_at = db.Column(db.DateTime, nullable=False)

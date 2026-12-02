@@ -1,16 +1,24 @@
 from flask import Flask, render_template, abort, request
 from config import Config
-from models import db, Product
+from models import db, Listing, Product
+from price_history import prices_cli
 from scoring import price_score, final_score, PROFILES, PROFILE_LABELS
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 db.init_app(app)
+app.cli.add_command(prices_cli)
 
 @app.template_filter("brl")
 def format_brl(value):
     return "R$ " + f"{value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+
+@app.template_filter("brl_cents")
+def format_brl_cents(value):
+    reais, cents = divmod(value, 100)
+    return f"R$ {reais:,}".replace(",", ".") + f",{cents:02d}"
 
 
 @app.errorhandler(400)
@@ -37,7 +45,10 @@ def product_detail(product_id):
     product = db.session.get(Product, product_id)
     if product is None:
         abort(404)
-    return render_template("product_detail.html", product=product)
+    listings = db.session.scalars(
+        db.select(Listing).filter_by(product_id=product.id).order_by(Listing.id)
+    ).all()
+    return render_template("product_detail.html", product=product, listings=listings)
 
 @app.route("/compare")
 def compare():

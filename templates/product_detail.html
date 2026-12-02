@@ -9,4 +9,33 @@
     <p>Preço: {{ product.price | brl }}</p>
     <p>Categoria: {{ product.category }}</p>
     {{ product_rating(product.score) }}
+    <section class="price-history" aria-labelledby="price-history-title">
+        <h2 id="price-history-title">Histórico de preços</h2>
+        {% for listing in listings %}
+            <article class="product-card">
+                <h3>Mercado Livre · {{ listing.external_id }}</h3>
+                {% if listing.observations %}
+                    {% set latest = listing.observations[0] %}
+                    {% set lowest = listing.observations | min(attribute="amount_cents") %}
+                    {% set first = listing.observations[-1] %}
+                    <p>Último preço confirmado: {{ latest.amount_cents | brl_cents }}</p>
+                    <p>Última coleta: {{ latest.observed_at.strftime("%d/%m/%Y às %H:%M") }} UTC</p>
+                    <p>Menor preço observado desde {{ first.observed_at.strftime("%d/%m/%Y") }}: {{ lowest.amount_cents | brl_cents }}</p>
+                    <h4>Registros de preço</h4>
+                    <ul>
+                        {% for observation in listing.observations %}
+                            <li>
+                                <time datetime="{{ observation.observed_at.isoformat() }}Z">{{ observation.observed_at.strftime("%d/%m/%Y às %H:%M") }} UTC</time>
+                                · {{ observation.amount_cents | brl_cents }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Este anúncio ainda não tem preços registrados.</p>
+                {% endif %}
+            </article>
+        {% else %}
+            <p>Este produto ainda não tem anúncios acompanhados.</p>
+        {% endfor %}
+    </section>
 {% endblock %}
