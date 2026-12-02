@@ -33,16 +33,17 @@ class CompareTests(unittest.TestCase):
 
     def test_profiles_show_expected_scores_and_winner(self):
         cases = [
-            ("", "Equilibrado", (6.8, 6.2), "Phone A"),
-            ("&profile=best_value", "Custo-benefício", (7.0, 4.8), "Phone A"),
-            ("&profile=best_quality", "Qualidade", (6.4, 7.8), "Phone B"),
+            ("", "Equilibrado", (50, 50), (6.8, 6.2), "Phone A"),
+            ("&profile=best_value", "Custo-benefício", (70, 30), (7.0, 4.8), "Phone A"),
+            ("&profile=best_quality", "Qualidade", (30, 70), (6.4, 7.8), "Phone B"),
         ]
-        for query, label, scores, winner in cases:
+        for query, label, (price_weight, rating_weight), scores, winner in cases:
             with self.subTest(profile=label):
                 response = self.client.get("/compare?ids=1&ids=2" + query)
                 self.assertEqual(response.status_code, 200)
                 body = response.get_data(as_text=True)
                 self.assertIn(f"Perfil aplicado: {label}", body)
+                self.assertIn(f"{price_weight}% da nota de preço e {rating_weight}% da avaliação", body)
                 self.assertIn("R$ 1.000,00", body)
                 for score in scores:
                     self.assertIn(f"Nota final: {score}</p>", body)

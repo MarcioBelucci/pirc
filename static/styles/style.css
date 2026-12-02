@@ -18,7 +18,8 @@ main {
 }
 
 .compare-container {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
     gap: 20px;
 }
 
@@ -26,6 +27,7 @@ main {
     border: 1px solid #ccc;
     padding: 15px;
     border-radius: 8px;
+    overflow-wrap: anywhere;
 }
 
 .inactive {

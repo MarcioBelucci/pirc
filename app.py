@@ -88,6 +88,7 @@ def compare():
         price_scores=price_scores,
         final_scores=final_scores,
         profile_label=PROFILE_LABELS[profile],
+        profile_weights=PROFILES[profile],
         winner_id=winner_id,
     )
 

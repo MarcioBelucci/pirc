@@ -6,6 +6,7 @@
 {% block content %}
     <h1>Comparação de Produtos</h1>
     <p>Perfil aplicado: {{ profile_label }}</p>
+    <p>A nota final combina {{ '{:.0%}'.format(profile_weights.price) }} da nota de preço e {{ '{:.0%}'.format(profile_weights.rating) }} da avaliação. Para esse cálculo, a avaliação é convertida da escala de 0 a 5 para a de 0 a 10.</p>
     <div class="compare-container">
         {% for product in products %}
         <div class="product-card">
