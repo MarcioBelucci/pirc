@@ -70,6 +70,22 @@ main {
     margin-top: 24px;
 }
 
+.buying-guidance {
+    margin-top: 24px;
+    padding: 16px;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.buying-guidance ul {
+    padding-inline-start: 1.25rem;
+}
+
+.buying-guidance li {
+    margin-top: 8px;
+    overflow-wrap: anywhere;
+}
+
 .specifications table {
     width: 100%;
     table-layout: fixed;

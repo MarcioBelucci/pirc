@@ -43,6 +43,16 @@
         </div>
         {% endfor %}
     </div>
+    {% if buying_guidance %}
+    <section class="buying-guidance" aria-labelledby="buying-guidance-title">
+        <h2 id="buying-guidance-title">Qual notebook combina com seu uso?</h2>
+        <ul>
+            {% for tip in buying_guidance %}
+            <li>{{ tip }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
     {% if specification_rows %}
     <section class="specifications">
         <table>

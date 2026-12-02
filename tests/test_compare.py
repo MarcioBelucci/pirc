@@ -96,6 +96,7 @@ class CompareTests(unittest.TestCase):
         self.assertIn("16 GB de RAM", body)
         self.assertRegex(body, r'<th scope="row">Processador</th>\s*<td>Intel Core i5</td>\s*<td>Intel Core i3</td>')
         self.assertRegex(body, r'<th scope="row">Memória RAM</th>\s*<td>8 GB</td>\s*<td>Não informado</td>')
+        self.assertNotIn("Qual notebook combina com seu uso?", body)
         self.assertIn("pode receber uma comissão", body)
         self.assertIn('href="https://meli.la/test-acer" rel="sponsored"', body)
         self.assertIn('href="https://meli.la/test-notebook" rel="sponsored"', body)

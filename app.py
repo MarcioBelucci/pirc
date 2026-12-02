@@ -1,3 +1,5 @@
+import re
+
 from flask import Flask, render_template, abort, request
 from config import Config
 from models import db, CatalogEntry, Listing, NotebookSpecification, Product
@@ -116,6 +118,37 @@ def compare():
     return render_comparison(products, profile)
 
 
+def notebook_guidance(products, specifications):
+    memory_options = []
+    for product in products:
+        spec = specifications.get(product.id)
+        memory = re.fullmatch(r"\s*([1-9][0-9]{0,4})\s*GB\s*", spec.memory or "", re.IGNORECASE) if spec else None
+        if memory:
+            memory_options.append((int(memory[1]), product.name))
+
+    guidance = []
+    if len(memory_options) >= 2:
+        lower_memory = min(amount for amount, _ in memory_options)
+        higher_memory = max(amount for amount, _ in memory_options)
+        if lower_memory < higher_memory:
+            lower_models = " e ".join(name for amount, name in memory_options if amount == lower_memory)
+            higher_models = " e ".join(name for amount, name in memory_options if amount == higher_memory)
+            guidance.append(
+                f"{higher_models} ({higher_memory} GB) oferece mais folga de memória que "
+                f"{lower_models} ({lower_memory} GB) para manter abas, documentos e chamadas abertos ao mesmo tempo."
+            )
+            if lower_memory <= 4:
+                guidance.append(
+                    f"Com {lower_memory} GB, priorize tarefas leves, como leitura, e-mail e edição de documentos "
+                    "com poucas abas abertas."
+                )
+
+    storage = [getattr(specifications.get(product.id), "storage", None) for product in products]
+    if all(storage) and len(set(storage)) == 1:
+        guidance.append(f"Todos têm {storage[0]}. A capacidade de armazenamento é igual nesta comparação.")
+    return guidance
+
+
 def render_comparison(products, profile):
     if len({product.category for product in products}) > 1:
         return render_template(
@@ -148,6 +181,7 @@ def render_comparison(products, profile):
             winner_id = leaders[0]
 
     specification_rows = {}
+    buying_guidance = []
     if products[0].category == "notebook":
         specifications = {
             spec.product_id: spec
@@ -161,11 +195,13 @@ def render_comparison(products, profile):
             label: [getattr(specifications.get(product.id), field, None) for product in products]
             for field, label in NOTEBOOK_SPECIFICATIONS.items()
         }
+        buying_guidance = notebook_guidance(products, specifications)
 
     return render_template(
         "compare.html",
         products=products,
         specification_rows=specification_rows,
+        buying_guidance=buying_guidance,
         price_scores=price_scores,
         final_scores=final_scores,
         profile_label=PROFILE_LABELS[profile],
