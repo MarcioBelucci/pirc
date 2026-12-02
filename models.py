@@ -28,6 +28,13 @@ class AffiliateOffer(db.Model):
     price_confirmed = db.Column(db.Boolean, nullable=False, default=False)
 
 
+class CatalogEntry(db.Model):
+    __tablename__ = "catalog_entries"
+
+    key = db.Column(db.String(100), primary_key=True)
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), nullable=False, unique=True)
+
+
 class NotebookSpecification(db.Model):
     __tablename__ = "notebook_specifications"
 

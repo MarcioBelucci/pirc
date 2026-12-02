@@ -149,3 +149,10 @@ class CompareTests(unittest.TestCase):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 404)
                 self.assertIn("<h1>Página não encontrada</h1>", response.get_data(as_text=True))
+
+    def test_catalog_groups_products_and_hides_unavailable_featured_comparison(self):
+        home = self.client.get("/").get_data(as_text=True)
+        self.assertRegex(home, r"(?s)<legend>Teclados</legend>.*?Keyboard.*?</fieldset>")
+        self.assertRegex(home, r"(?s)<legend>Celulares</legend>.*?Phone A.*?Phone B.*?</fieldset>")
+        self.assertNotIn('href="/compare/acer-vs-asus"', home)
+        self.assertEqual(self.client.get("/compare/acer-vs-asus").status_code, 404)

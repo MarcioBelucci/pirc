@@ -1,8 +1,9 @@
 from flask import Flask, render_template, abort, request
 from config import Config
-from models import db, Listing, NotebookSpecification, Product
+from models import db, CatalogEntry, Listing, NotebookSpecification, Product
 from price_history import prices_cli
 from affiliate_offers import offers_cli
+from catalog import catalog_cli
 from scoring import price_score, final_score, PROFILES, PROFILE_LABELS
 
 app = Flask(__name__)
@@ -11,6 +12,7 @@ app.config.from_object(Config)
 db.init_app(app)
 app.cli.add_command(prices_cli)
 app.cli.add_command(offers_cli)
+app.cli.add_command(catalog_cli)
 
 NOTEBOOK_SPECIFICATIONS = {
     "processor": "Processador",
@@ -19,6 +21,24 @@ NOTEBOOK_SPECIFICATIONS = {
     "display": "Tela",
     "operating_system": "Sistema operacional",
 }
+
+CATEGORY_LABELS = {
+    "keyboard": "Teclados",
+    "notebook": "Notebooks",
+    "phone": "Celulares",
+    "videogame": "Videogames",
+}
+FEATURED_NOTEBOOK_KEYS = ("acer-aspire-go-15-ag15-71p-54pd", "asus-vivobook-go-e1504ga-nj447")
+
+
+def featured_notebooks():
+    statement = (
+        db.select(CatalogEntry.key, Product)
+        .join(Product, Product.id == CatalogEntry.product_id)
+        .where(CatalogEntry.key.in_(FEATURED_NOTEBOOK_KEYS), Product.category == "notebook")
+    )
+    products = dict(db.session.execute(statement).all())
+    return [products[key] for key in FEATURED_NOTEBOOK_KEYS if key in products]
 
 @app.template_filter("brl")
 def format_brl(value):
@@ -49,8 +69,24 @@ def not_found(error):
 
 @app.route("/")
 def home():
-    product_list = Product.query.all()
-    return render_template("index.html", products=product_list, profile_labels=PROFILE_LABELS)
+    groups = {}
+    for product in db.session.scalars(db.select(Product).order_by(Product.category, Product.name, Product.id)):
+        groups.setdefault(product.category, []).append(product)
+    return render_template(
+        "index.html",
+        product_groups=groups,
+        category_labels=CATEGORY_LABELS,
+        profile_labels=PROFILE_LABELS,
+        has_featured_comparison=len(featured_notebooks()) == len(FEATURED_NOTEBOOK_KEYS),
+    )
+
+
+@app.route("/compare/acer-vs-asus")
+def featured_comparison():
+    products = featured_notebooks()
+    if len(products) != len(FEATURED_NOTEBOOK_KEYS):
+        abort(404)
+    return render_comparison(products, "balanced")
 
 @app.route("/product/<int:product_id>")
 def product_detail(product_id):
@@ -77,6 +113,10 @@ def compare():
     products = Product.query.filter(Product.id.in_(product_ids)).all()
     if len(products) != len(product_ids):
         abort(404)
+    return render_comparison(products, profile)
+
+
+def render_comparison(products, profile):
     if len({product.category for product in products}) > 1:
         return render_template(
             "error.html",
@@ -112,7 +152,9 @@ def compare():
         specifications = {
             spec.product_id: spec
             for spec in db.session.scalars(
-                db.select(NotebookSpecification).where(NotebookSpecification.product_id.in_(product_ids))
+                db.select(NotebookSpecification).where(
+                    NotebookSpecification.product_id.in_([product.id for product in products])
+                )
             )
         }
         specification_rows = {

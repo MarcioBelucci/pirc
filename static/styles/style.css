@@ -30,6 +30,22 @@ main {
     overflow-wrap: anywhere;
 }
 
+.catalog-category {
+    min-width: 0;
+    margin: 16px 0;
+    padding: 12px;
+    border: 1px solid #ccc;
+}
+
+.catalog-category legend {
+    padding-inline: 6px;
+    font-weight: bold;
+}
+
+.catalog-category .product-card + .product-card {
+    margin-top: 8px;
+}
+
 .inactive {
     color: #999;
     font-style: italic;

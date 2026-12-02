@@ -1,0 +1,31 @@
+[
+  {
+    "key": "acer-aspire-go-15-ag15-71p-54pd",
+    "name": "Acer Aspire Go 15 AG15-71P-54PD",
+    "description": "Notebook Acer Aspire Go 15 com Intel Core i5-13420H, 8 GB de RAM, SSD de 256 GB e Linux.",
+    "price": null,
+    "affiliate_url": "https://meli.la/2ijDmGu",
+    "listing_id": "MLB8010118088",
+    "specifications": {
+      "processor": "Intel Core i5-13420H",
+      "memory": "8 GB",
+      "storage": "SSD de 256 GB",
+      "display": "15,6 pol. Full HD",
+      "operating_system": "Linux 64 bits"
+    }
+  },
+  {
+    "key": "asus-vivobook-go-e1504ga-nj447",
+    "name": "ASUS Vivobook Go E1504GA-NJ447",
+    "description": "Intel Core i3-N305, 4 GB de RAM, SSD de 256 GB, tela Full HD de 15,6 polegadas e Linux KeepOS.",
+    "price": null,
+    "affiliate_url": "https://meli.la/1qbHAqg",
+    "specifications": {
+      "processor": "Intel Core i3-N305",
+      "memory": "4 GB",
+      "storage": "SSD de 256 GB",
+      "display": "15,6 pol. Full HD",
+      "operating_system": "Linux KeepOS"
+    }
+  }
+]

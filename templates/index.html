@@ -8,19 +8,25 @@
 {% block content %}
     <h1>Bem-vindo ao ShopWise</h1>
     <p>Compare produtos da mesma categoria e encontre o melhor para você.</p>
+    {% if has_featured_comparison %}
+    <p><a href="{{ url_for('featured_comparison') }}">Comparar Acer Aspire Go 15 e ASUS Vivobook Go</a></p>
+    {% endif %}
     <form action="{{ url_for('compare') }}" method="get">
         <h2>ShopWise - Produtos</h2>
 
-        {% for product in products %}
-            <div>
-                <h2><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h2>
-                <p>{{ product.description }}</p>
-                <p>Preço: {{ product.comparison_price | brl }}</p>
-                <p>Categoria: {{ product.category }}</p>
-                {{ product_rating(product.score) }}
-            </div>
-            <label>Selecionar produto<input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ product.category }}"></label>
-            <hr>
+        {% for category, products in product_groups.items() %}
+            <fieldset class="catalog-category">
+                <legend>{{ category_labels.get(category, category) }}</legend>
+                {% for product in products %}
+                <article class="product-card">
+                    <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+                    <p>{{ product.description }}</p>
+                    <p>Preço: {{ product.comparison_price | brl }}</p>
+                    {{ product_rating(product.score) }}
+                    <label><input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ category }}"> Selecionar produto</label>
+                </article>
+                {% endfor %}
+            </fieldset>
         {% endfor %}
 
         <label for="comparison-profile">Perfil de comparação</label>
