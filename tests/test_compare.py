@@ -4,7 +4,7 @@ from unittest.mock import patch
 from sqlalchemy import create_engine
 
 from app import app, db
-from models import Product
+from models import NotebookSpecification, Product
 
 
 class CompareTests(unittest.TestCase):
@@ -75,6 +75,11 @@ class CompareTests(unittest.TestCase):
         ])
         db.session.commit()
         runner = app.test_cli_runner()
+        db.session.add_all([
+            NotebookSpecification(product_id=8, processor="Intel Core i5", memory="8 GB"),
+            NotebookSpecification(product_id=9, processor="Intel Core i3"),
+        ])
+        db.session.commit()
         for product_id, url, price_status in [
             ("8", "https://meli.la/test-acer", "--price-pending"),
             ("9", "https://meli.la/test-notebook", "--price-confirmed"),
@@ -89,6 +94,8 @@ class CompareTests(unittest.TestCase):
         body = response.get_data(as_text=True)
         self.assertIn("8 GB de RAM", body)
         self.assertIn("16 GB de RAM", body)
+        self.assertRegex(body, r'<th scope="row">Processador</th>\s*<td>Intel Core i5</td>\s*<td>Intel Core i3</td>')
+        self.assertRegex(body, r'<th scope="row">Memória RAM</th>\s*<td>8 GB</td>\s*<td>Não informado</td>')
         self.assertIn("pode receber uma comissão", body)
         self.assertIn('href="https://meli.la/test-acer" rel="sponsored"', body)
         self.assertIn('href="https://meli.la/test-notebook" rel="sponsored"', body)

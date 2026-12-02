@@ -42,4 +42,29 @@
         </div>
         {% endfor %}
     </div>
+    {% if specification_rows %}
+    <section class="specifications">
+        <table>
+            <caption>Especificações dos notebooks</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Característica</th>
+                    {% for product in products %}
+                    <th scope="col">{{ product.name }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for label, values in specification_rows.items() %}
+                <tr>
+                    <th scope="row">{{ label }}</th>
+                    {% for value in values %}
+                    <td>{{ value or "Não informado" }}</td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    {% endif %}
 {% endblock %}

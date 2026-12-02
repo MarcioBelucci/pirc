@@ -50,6 +50,33 @@ main {
     color: #222;
 }
 
+.specifications {
+    margin-top: 24px;
+}
+
+.specifications table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.specifications caption {
+    padding: 10px;
+    background: #fff;
+    font-weight: bold;
+    text-align: left;
+}
+
+.specifications th,
+.specifications td {
+    padding: 8px;
+    border: 1px solid #ccc;
+    overflow-wrap: anywhere;
+    text-align: left;
+    vertical-align: top;
+}
+
 .price-history ul {
     padding-inline-start: 1.5rem;
 }

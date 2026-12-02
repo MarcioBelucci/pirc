@@ -1,6 +1,6 @@
 from flask import Flask, render_template, abort, request
 from config import Config
-from models import db, Listing, Product
+from models import db, Listing, NotebookSpecification, Product
 from price_history import prices_cli
 from affiliate_offers import offers_cli
 from scoring import price_score, final_score, PROFILES, PROFILE_LABELS
@@ -11,6 +11,14 @@ app.config.from_object(Config)
 db.init_app(app)
 app.cli.add_command(prices_cli)
 app.cli.add_command(offers_cli)
+
+NOTEBOOK_SPECIFICATIONS = {
+    "processor": "Processador",
+    "memory": "Memória RAM",
+    "storage": "Armazenamento",
+    "display": "Tela",
+    "operating_system": "Sistema operacional",
+}
 
 @app.template_filter("brl")
 def format_brl(value):
@@ -99,9 +107,23 @@ def compare():
         if len(leaders) == 1:
             winner_id = leaders[0]
 
+    specification_rows = {}
+    if products[0].category == "notebook":
+        specifications = {
+            spec.product_id: spec
+            for spec in db.session.scalars(
+                db.select(NotebookSpecification).where(NotebookSpecification.product_id.in_(product_ids))
+            )
+        }
+        specification_rows = {
+            label: [getattr(specifications.get(product.id), field, None) for product in products]
+            for field, label in NOTEBOOK_SPECIFICATIONS.items()
+        }
+
     return render_template(
         "compare.html",
         products=products,
+        specification_rows=specification_rows,
         price_scores=price_scores,
         final_scores=final_scores,
         profile_label=PROFILE_LABELS[profile],

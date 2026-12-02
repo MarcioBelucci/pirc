@@ -28,6 +28,17 @@ class AffiliateOffer(db.Model):
     price_confirmed = db.Column(db.Boolean, nullable=False, default=False)
 
 
+class NotebookSpecification(db.Model):
+    __tablename__ = "notebook_specifications"
+
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), primary_key=True)
+    processor = db.Column(db.String(100))
+    memory = db.Column(db.String(100))
+    storage = db.Column(db.String(100))
+    display = db.Column(db.String(100))
+    operating_system = db.Column(db.String(100))
+
+
 class Listing(db.Model):
     __tablename__ = "listings"
     __table_args__ = (db.UniqueConstraint("marketplace", "external_id"),)
