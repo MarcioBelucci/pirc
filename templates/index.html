@@ -27,7 +27,7 @@
     </header>
     <main>
         <h1>Bem-vindo ao ShopWise</h1>
-        <p>Compare produtos de diferentes categorias e encontre o melhor para você!</p>
+        <p>Compare produtos da mesma categoria e encontre o melhor para você.</p>
         <form action="/compare" method="get">
             <h2>ShopWise - Produtos</h2>
     
@@ -39,7 +39,7 @@
                     <p>Categoria: {{ product.category }}</p>
                     <p>Nota: {{ product.score }}</p>
                 </div>
-                <label>Selecionar produto<input type="checkbox" name="ids" value="{{ product.id }}"></label>
+                <label>Selecionar produto<input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ product.category }}"></label>
                 <hr>
             {% endfor %}
         
@@ -50,7 +50,8 @@
                 {% endfor %}
             </select>
             <button type="submit" id="compare-btn" disabled>Comparar Produtos</button> 
-            <p>Selecione entre 2 e 3 produtos para comparar.</p>
+            <p>Selecione de 2 a 3 produtos da mesma categoria para comparar.</p>
+            <p id="comparison-feedback" role="status"></p>
         </form>
     </main>
     <footer>
