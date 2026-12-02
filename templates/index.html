@@ -43,6 +43,12 @@
                 <hr>
             {% endfor %}
         
+            <label for="comparison-profile">Perfil de comparação</label>
+            <select id="comparison-profile" name="profile">
+                <option value="balanced" selected>Equilibrado</option>
+                <option value="best_value">Custo-benefício</option>
+                <option value="best_quality">Qualidade</option>
+            </select>
             <button type="submit" id="compare-btn" disabled>Comparar Produtos</button> 
             <p>Selecione entre 2 e 3 produtos para comparar.</p>
         </form>
