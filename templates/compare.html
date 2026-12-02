@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Comparação de produtos | ShopWise</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
 </head>
 <body>
@@ -12,12 +12,16 @@
     </header>
     <main>
         <h1>Comparação de Produtos</h1>
+        <p>Perfil aplicado: {{ profile_label }}</p>
         <div class="compare-container">
             {% for product in products %}
             <div class="product-card">
                 <h2>{{ product.name }}</h2>
+                {% if product.id == winner_id %}
+                <p><strong>Maior nota final</strong></p>
+                {% endif %}
                 <p>{{ product.description }}</p>
-                <p>Preço: R$ {{ product.price }}</p>
+                <p>Preço: {{ product.price | brl }}</p>
                 {% if price_scores[product.id] is none %}
                 <p class="inactive">Nota de preço: Indisponível</p>
                 {% else %}

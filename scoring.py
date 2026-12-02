@@ -4,6 +4,12 @@ PROFILES = {
     "best_quality": {"price": 0.3, "rating": 0.7},
 }
 
+PROFILE_LABELS = {
+    "balanced": "Equilibrado",
+    "best_value": "Custo-benefício",
+    "best_quality": "Qualidade",
+}
+
 def price_score(price, lowest, highest):
     total = highest + lowest
     if total == 0:

@@ -1,17 +1,21 @@
 from flask import Flask, render_template, abort, request
 from config import Config
 from models import db, Product
-from scoring import price_score, final_score, PROFILES
+from scoring import price_score, final_score, PROFILES, PROFILE_LABELS
 
 app = Flask(__name__)
 app.config.from_object(Config)
 
 db.init_app(app)
 
+@app.template_filter("brl")
+def format_brl(value):
+    return "R$ " + f"{value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
 @app.route("/")
 def home():
     product_list = Product.query.all()
-    return render_template("index.html", products=product_list)
+    return render_template("index.html", products=product_list, profile_labels=PROFILE_LABELS)
 
 @app.route("/product/<int:product_id>")
 def product_detail(product_id):
@@ -52,7 +56,21 @@ def compare():
             if product_price_score is not None
             else None
         )
-    return render_template("compare.html", products=products, price_scores=price_scores, final_scores=final_scores)
+    winner_id = None
+    if None not in final_scores.values():
+        highest_score = max(final_scores.values())
+        leaders = [product_id for product_id, score in final_scores.items() if score == highest_score]
+        if len(leaders) == 1:
+            winner_id = leaders[0]
+
+    return render_template(
+        "compare.html",
+        products=products,
+        price_scores=price_scores,
+        final_scores=final_scores,
+        profile_label=PROFILE_LABELS[profile],
+        winner_id=winner_id,
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
