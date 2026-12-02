@@ -35,13 +35,23 @@ def compare():
     products = Product.query.filter(Product.id.in_(product_ids)).all()
     if len(products) != len(product_ids):
         abort(404)
+    if len({product.category for product in products}) > 1:
+        return render_template("comparison_error.html"), 400
     lowest_price = min(p.price for p in products)
     highest_price = max(p.price for p in products)
     price_scores = {}
     final_scores = {}
     for product in products:
-        price_scores[product.id] = price_score(product.price, lowest_price, highest_price)
-        final_scores[product.id] = final_score(price_scores[product.id], product.score, profile)
+        try:
+            product_price_score = price_score(product.price, lowest_price, highest_price)
+        except ValueError:
+            product_price_score = None
+        price_scores[product.id] = product_price_score
+        final_scores[product.id] = (
+            final_score(product_price_score, product.score, profile)
+            if product_price_score is not None
+            else None
+        )
     return render_template("compare.html", products=products, price_scores=price_scores, final_scores=final_scores)
 
 if __name__ == "__main__":
