@@ -2,47 +2,17 @@
 {% from "_product_rating.html" import product_rating %}
 
 {% block title %}Comparação de produtos | ShopWise{% endblock %}
+{% block description %}Compare especificações, avaliações e ofertas dos produtos selecionados no ShopWise.{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/comparison.css') }}">
+{% endblock %}
 
 {% block content %}
-    <h1>Comparação de Produtos</h1>
-    <p><a href="{{ url_for('home') }}">Voltar à seleção de produtos</a></p>
-    <p>Perfil aplicado: {{ profile_label }}</p>
-    <p>A nota final combina {{ '{:.0%}'.format(profile_weights.price) }} da nota de preço e {{ '{:.0%}'.format(profile_weights.rating) }} da avaliação. Para esse cálculo, a avaliação é convertida da escala de 0 a 5 para a de 0 a 10.</p>
-    {% if has_unconfirmed_prices %}
-    <p>As notas de preço usam somente valores confirmados e exigem pelo menos dois produtos com preço disponível.</p>
-    {% endif %}
-    {% if has_affiliate_links %}
-    <p>O ShopWise pode receber uma comissão se você comprar por um dos links de afiliado abaixo.</p>
-    {% endif %}
-    <div class="compare-container">
-        {% for product in products %}
-        <div class="product-card">
-            <h2>{{ product.name }}</h2>
-            {% if product.id == winner_id %}
-            <p><strong>Maior nota final</strong></p>
-            {% endif %}
-            <p>{{ product.description }}</p>
-            <p>Preço: {{ product.comparison_price | brl }}</p>
-            {% if price_scores[product.id] is none %}
-            <p class="inactive">Nota de preço: Indisponível</p>
-            {% else %}
-            <p>Nota de preço: {{ price_scores[product.id] }}</p>
-            {% endif %}
-            <p>Categoria: {{ product.category }}</p>
-            {{ product_rating(product.score) }}
-            {% if price_scores[product.id] is none %}
-            <p class="inactive">Nota final: Indisponível</p>
-            {% elif final_scores[product.id] is none %}
-            <p class="inactive">Nota final: sem avaliações ainda</p>
-            {% else %}
-            <p>Nota final: {{ final_scores[product.id] }}</p>
-            {% endif %}
-            {% if product.affiliate_offer and product.affiliate_offer.url %}
-            <a class="affiliate-link" href="{{ product.affiliate_offer.url }}" rel="sponsored">Ver oferta no Mercado Livre</a>
-            {% endif %}
-        </div>
-        {% endfor %}
-    </div>
+    <a class="comparison-back" href="{{ url_for('home') }}">Voltar à seleção de produtos</a>
+    <header class="comparison-intro">
+        <h1>Comparação de produtos</h1>
+        <p>{{ products | map(attribute="name") | join(" × ") }}</p>
+    </header>
     {% if buying_guidance %}
     <section class="buying-guidance" aria-labelledby="buying-guidance-title">
         <h2 id="buying-guidance-title">Qual notebook combina com seu uso?</h2>
@@ -78,4 +48,47 @@
         </table>
     </section>
     {% endif %}
+    <section class="comparison-offers" aria-labelledby="ofertas">
+        <h2 id="ofertas">Ofertas</h2>
+        {% if has_affiliate_links %}
+        <p class="comparison-disclosure">O ShopWise pode receber uma comissão se você comprar por um dos links de afiliado abaixo.</p>
+        {% endif %}
+        <div class="product-grid compare-container">
+            {% for product in products %}
+            <div class="product-card">
+                <h3>{{ product.name }}</h3>
+                {% if product.id == winner_id %}
+                <p><strong>Maior nota final</strong></p>
+                {% endif %}
+                <p class="comparison-description">{{ product.description }}</p>
+                <p class="comparison-price">Preço: {{ product.comparison_price | brl }}</p>
+                {% if price_scores[product.id] is none %}
+                <p class="inactive">Nota de preço: Indisponível</p>
+                {% else %}
+                <p>Nota de preço: {{ price_scores[product.id] }}</p>
+                {% endif %}
+                <p>Categoria: {{ product.category }}</p>
+                {{ product_rating(product.score) }}
+                {% if price_scores[product.id] is none %}
+                <p class="inactive">Nota final: Indisponível</p>
+                {% elif final_scores[product.id] is none %}
+                <p class="inactive">Nota final: sem avaliações ainda</p>
+                {% else %}
+                <p>Nota final: {{ final_scores[product.id] }}</p>
+                {% endif %}
+                {% if product.affiliate_offer and product.affiliate_offer.url %}
+                <a class="affiliate-link" href="{{ product.affiliate_offer.url }}" rel="sponsored">Ver oferta no Mercado Livre</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    <details class="comparison-method">
+        <summary>Como as notas são calculadas?</summary>
+        <p>Perfil aplicado: {{ profile_label }}</p>
+        <p>A nota final combina {{ '{:.0%}'.format(profile_weights.price) }} da nota de preço e {{ '{:.0%}'.format(profile_weights.rating) }} da avaliação. Para esse cálculo, a avaliação é convertida da escala de 0 a 5 para a de 0 a 10.</p>
+        {% if has_unconfirmed_prices %}
+        <p>As notas de preço usam somente valores confirmados e exigem pelo menos dois produtos com preço disponível.</p>
+        {% endif %}
+    </details>
 {% endblock %}

@@ -1,42 +1,58 @@
 {% extends "base.html" %}
 {% from "_product_rating.html" import product_rating %}
 
+{% block title %}Compare antes de comprar | ShopWise{% endblock %}
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/catalog.css') }}">
+{% endblock %}
+
 {% block scripts %}
     <script src="{{ url_for('static', filename='scripts/main.js') }}" defer></script>
 {% endblock %}
 
 {% block content %}
-    <h1>Bem-vindo ao ShopWise</h1>
-    <p>Compare produtos da mesma categoria e encontre o melhor para você.</p>
+    <section class="home-intro" id="comparacoes">
+        <h1>Compare antes de comprar</h1>
+        <p>Entenda as diferenças entre produtos e escolha de acordo com seu uso.</p>
+        <a class="action" href="#categorias">Explorar categorias</a>
+    </section>
     {% if has_featured_comparison %}
-    <p><a href="{{ url_for('featured_comparison') }}">Comparar Acer Aspire Go 15 e ASUS Vivobook Go</a></p>
+    <section class="featured-comparison">
+        <h2>Comparação em destaque</h2>
+        <p>Acer Aspire Go 15 × ASUS Vivobook Go</p>
+        <a class="action" href="{{ url_for('featured_comparison') }}">Ver comparação</a>
+    </section>
     {% endif %}
-    <form action="{{ url_for('compare') }}" method="get">
-        <h2>ShopWise - Produtos</h2>
+    <form id="categorias" class="catalog-form" action="{{ url_for('compare') }}" method="get">
+        <h2>Monte sua comparação</h2>
+        <p>Selecione de 2 a 3 produtos da mesma categoria para comparar.</p>
 
         {% for category, products in product_groups.items() %}
             <fieldset class="catalog-category">
                 <legend>{{ category_labels.get(category, category) }}</legend>
-                {% for product in products %}
-                <article class="product-card">
-                    <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
-                    <p>{{ product.description }}</p>
-                    <p>Preço: {{ product.comparison_price | brl }}</p>
-                    {{ product_rating(product.score) }}
-                    <label><input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ category }}"> Selecionar produto</label>
-                </article>
-                {% endfor %}
+                <div class="product-grid">
+                    {% for product in products %}
+                    <article class="product-card">
+                        <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+                        <p>{{ product.description }}</p>
+                        <p>Preço: {{ product.comparison_price | brl }}</p>
+                        {{ product_rating(product.score) }}
+                        <label class="catalog-selection"><input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ category }}"> Selecionar produto</label>
+                    </article>
+                    {% endfor %}
+                </div>
             </fieldset>
         {% endfor %}
 
-        <label for="comparison-profile">Perfil de comparação</label>
-        <select id="comparison-profile" name="profile">
-            {% for value, label in profile_labels.items() %}
-            <option value="{{ value }}"{% if value == "balanced" %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
-        <button type="submit" id="compare-btn" disabled>Comparar Produtos</button>
-        <p>Selecione de 2 a 3 produtos da mesma categoria para comparar.</p>
-        <p id="comparison-feedback" role="status"></p>
+        <div class="catalog-controls">
+            <label for="comparison-profile">Perfil de comparação</label>
+            <select id="comparison-profile" name="profile">
+                {% for value, label in profile_labels.items() %}
+                <option value="{{ value }}"{% if value == "balanced" %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="action" type="submit" id="compare-btn" disabled>Comparar produtos</button>
+        </div>
+        <p class="comparison-feedback" id="comparison-feedback" role="status"></p>
     </form>
 {% endblock %}

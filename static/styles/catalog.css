@@ -1,0 +1,18 @@
+.home-intro, .featured-comparison {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+    padding: var(--panel-padding);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+.home-intro { background: var(--highlight); }
+.featured-comparison { margin-block-start: var(--section-gap); background: var(--surface); }
+.catalog-form { margin-block-start: var(--section-gap); }
+.catalog-category { min-width: 0; margin: var(--grid-gap) 0; padding: 0; border: 0; }
+.catalog-category legend { margin-bottom: 10px; padding: 0; font-size: 1.2rem; font-weight: 700; }
+.catalog-selection { display: flex; align-items: center; gap: 8px; min-height: var(--control-height); }
+.catalog-selection input { accent-color: var(--accent); width: 1.15rem; height: 1.15rem; }
+.catalog-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 12px; }
+.catalog-controls select { min-height: var(--control-height); max-width: 100%; padding-inline: 10px; border: 1px solid var(--muted); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.comparison-feedback { color: #852f27; }

@@ -47,7 +47,7 @@ class CompareTests(unittest.TestCase):
                 self.assertIn("R$ 1.000,00", body)
                 for score in scores:
                     self.assertIn(f"Nota final: {score}</p>", body)
-                self.assertRegex(body, rf"<h2>{winner}</h2>\s*<p><strong>Maior nota final")
+                self.assertRegex(body, rf"<h3>{winner}</h3>\s*<p><strong>Maior nota final")
                 self.assertEqual(body.count("Maior nota final"), 1)
 
     def test_tied_or_missing_scores_do_not_highlight_a_winner(self):
