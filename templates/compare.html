@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_product_rating.html" import product_rating %}
 
 {% block title %}Comparação de produtos | ShopWise{% endblock %}
 
@@ -20,11 +21,7 @@
             <p>Nota de preço: {{ price_scores[product.id] }}</p>
             {% endif %}
             <p>Categoria: {{ product.category }}</p>
-            {% if product.score is none %}
-            <p class="inactive">Nota: sem avaliações ainda</p>
-            {% else %}
-            <p>Nota: {{ product.score }}</p>
-            {% endif %}
+            {{ product_rating(product.score) }}
             {% if price_scores[product.id] is none %}
             <p class="inactive">Nota final: Indisponível</p>
             {% elif final_scores[product.id] is none %}

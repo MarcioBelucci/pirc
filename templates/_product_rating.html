@@ -1,0 +1,7 @@
+{% macro product_rating(score) %}
+    {% if score is none %}
+        <p class="inactive">Nota: sem avaliações ainda</p>
+    {% else %}
+        <p>Nota: {{ score }}</p>
+    {% endif %}
+{% endmacro %}

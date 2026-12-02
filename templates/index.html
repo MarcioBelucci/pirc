@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_product_rating.html" import product_rating %}
 
 {% block scripts %}
     <script src="{{ url_for('static', filename='scripts/main.js') }}" defer></script>
@@ -12,11 +13,11 @@
 
         {% for product in products %}
             <div>
-                <h2>{{ product.name }}</h2>
+                <h2><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h2>
                 <p>{{ product.description }}</p>
-                <p>Preço: R$ {{ product.price }}</p>
+                <p>Preço: {{ product.price | brl }}</p>
                 <p>Categoria: {{ product.category }}</p>
-                <p>Nota: {{ product.score }}</p>
+                {{ product_rating(product.score) }}
             </div>
             <label>Selecionar produto<input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ product.category }}"></label>
             <hr>
