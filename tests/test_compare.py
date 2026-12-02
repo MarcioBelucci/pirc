@@ -68,6 +68,49 @@ class CompareTests(unittest.TestCase):
         self.assertEqual(body.count("Nota final: Indisponível"), 2)
         self.assertIn("Nota: 3.0", body)
 
+    def test_affiliate_links_and_unconfirmed_prices(self):
+        db.session.add_all([
+            Product(name="Acer Aspire Go 15", description="8 GB de RAM", category="notebook", price=0, score=4),
+            Product(name="Notebook Test", description="16 GB de RAM", category="notebook", price=2500, score=5),
+        ])
+        db.session.commit()
+        runner = app.test_cli_runner()
+        for product_id, url, price_status in [
+            ("8", "https://meli.la/test-acer", "--price-pending"),
+            ("9", "https://meli.la/test-notebook", "--price-confirmed"),
+        ]:
+            result = runner.invoke(args=["offers", "set", product_id, "--url", url, price_status])
+            self.assertEqual(result.exit_code, 0, result.output)
+        invalid = runner.invoke(args=["offers", "set", "8", "--url", "https://meli.la@example.com/test"])
+        self.assertEqual(invalid.exit_code, 1)
+
+        response = self.client.get("/compare?ids=8,9")
+        self.assertEqual(response.status_code, 200)
+        body = response.get_data(as_text=True)
+        self.assertIn("8 GB de RAM", body)
+        self.assertIn("16 GB de RAM", body)
+        self.assertIn("pode receber uma comissão", body)
+        self.assertIn('href="https://meli.la/test-acer" rel="sponsored"', body)
+        self.assertIn('href="https://meli.la/test-notebook" rel="sponsored"', body)
+        self.assertEqual(body.count("Ver oferta no Mercado Livre"), 2)
+        self.assertIn("Preço: Indisponível", body)
+        self.assertIn("Preço: R$ 2.500,00", body)
+        self.assertEqual(body.count("Nota de preço: Indisponível"), 2)
+        self.assertNotIn("Maior nota final", body)
+        self.assertNotIn("R$ 0,00", body)
+        self.assertIn("Preço: Indisponível", self.client.get("/product/8").get_data(as_text=True))
+
+    def test_pending_price_does_not_change_other_products_scores(self):
+        result = app.test_cli_runner().invoke(args=["offers", "set", "3", "--price-pending"])
+        self.assertEqual(result.exit_code, 0, result.output)
+        response = self.client.get("/compare?ids=1,2,3")
+        self.assertEqual(response.status_code, 200)
+        body = response.get_data(as_text=True)
+        self.assertIn("Nota final: 6.8", body)
+        self.assertIn("Nota final: 6.2", body)
+        self.assertEqual(body.count("Nota final: Indisponível"), 1)
+        self.assertNotIn("Maior nota final", body)
+
     def test_mixed_categories_show_a_link_back(self):
         response = self.client.get("/compare?ids=1,5")
         self.assertEqual(response.status_code, 400)

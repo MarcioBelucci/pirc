@@ -7,6 +7,12 @@
     <h1>Comparação de Produtos</h1>
     <p>Perfil aplicado: {{ profile_label }}</p>
     <p>A nota final combina {{ '{:.0%}'.format(profile_weights.price) }} da nota de preço e {{ '{:.0%}'.format(profile_weights.rating) }} da avaliação. Para esse cálculo, a avaliação é convertida da escala de 0 a 5 para a de 0 a 10.</p>
+    {% if has_unconfirmed_prices %}
+    <p>As notas de preço usam somente valores confirmados e exigem pelo menos dois produtos com preço disponível.</p>
+    {% endif %}
+    {% if has_affiliate_links %}
+    <p>O ShopWise pode receber uma comissão se você comprar por um dos links de afiliado abaixo.</p>
+    {% endif %}
     <div class="compare-container">
         {% for product in products %}
         <div class="product-card">
@@ -15,7 +21,7 @@
             <p><strong>Maior nota final</strong></p>
             {% endif %}
             <p>{{ product.description }}</p>
-            <p>Preço: {{ product.price | brl }}</p>
+            <p>Preço: {{ product.comparison_price | brl }}</p>
             {% if price_scores[product.id] is none %}
             <p class="inactive">Nota de preço: Indisponível</p>
             {% else %}
@@ -29,6 +35,9 @@
             <p class="inactive">Nota final: sem avaliações ainda</p>
             {% else %}
             <p>Nota final: {{ final_scores[product.id] }}</p>
+            {% endif %}
+            {% if product.affiliate_offer and product.affiliate_offer.url %}
+            <a class="affiliate-link" href="{{ product.affiliate_offer.url }}" rel="sponsored">Ver oferta no Mercado Livre</a>
             {% endif %}
         </div>
         {% endfor %}

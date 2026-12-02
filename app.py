@@ -2,6 +2,7 @@ from flask import Flask, render_template, abort, request
 from config import Config
 from models import db, Listing, Product
 from price_history import prices_cli
+from affiliate_offers import offers_cli
 from scoring import price_score, final_score, PROFILES, PROFILE_LABELS
 
 app = Flask(__name__)
@@ -9,9 +10,12 @@ app.config.from_object(Config)
 
 db.init_app(app)
 app.cli.add_command(prices_cli)
+app.cli.add_command(offers_cli)
 
 @app.template_filter("brl")
 def format_brl(value):
+    if value is None:
+        return "Indisponível"
     return "R$ " + f"{value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
@@ -71,15 +75,17 @@ def compare():
             heading="Selecione produtos da mesma categoria",
             message="Os produtos selecionados pertencem a categorias diferentes. Escolha de dois a três produtos da mesma categoria.",
         ), 400
-    lowest_price = min(p.price for p in products)
-    highest_price = max(p.price for p in products)
+    confirmed_prices = [p.comparison_price for p in products if p.comparison_price is not None]
+    price_bounds = (min(confirmed_prices), max(confirmed_prices)) if len(confirmed_prices) >= 2 else None
     price_scores = {}
     final_scores = {}
     for product in products:
-        try:
-            product_price_score = price_score(product.price, lowest_price, highest_price)
-        except ValueError:
-            product_price_score = None
+        product_price_score = None
+        if price_bounds is not None and product.comparison_price is not None:
+            try:
+                product_price_score = price_score(product.comparison_price, *price_bounds)
+            except ValueError:
+                pass
         price_scores[product.id] = product_price_score
         final_scores[product.id] = (
             final_score(product_price_score, product.score, profile)
@@ -100,6 +106,8 @@ def compare():
         final_scores=final_scores,
         profile_label=PROFILE_LABELS[profile],
         profile_weights=PROFILES[profile],
+        has_affiliate_links=any(p.affiliate_offer and p.affiliate_offer.url for p in products),
+        has_unconfirmed_prices=len(confirmed_prices) < len(products),
         winner_id=winner_id,
     )
 

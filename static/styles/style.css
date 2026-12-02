@@ -41,6 +41,15 @@ main {
     margin-top: 24px;
 }
 
+.affiliate-link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: #fff;
+    color: #222;
+}
+
 .price-history ul {
     padding-inline-start: 1.5rem;
 }

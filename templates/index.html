@@ -15,7 +15,7 @@
             <div>
                 <h2><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h2>
                 <p>{{ product.description }}</p>
-                <p>Preço: {{ product.price | brl }}</p>
+                <p>Preço: {{ product.comparison_price | brl }}</p>
                 <p>Categoria: {{ product.category }}</p>
                 {{ product_rating(product.score) }}
             </div>

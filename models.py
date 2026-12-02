@@ -11,6 +11,21 @@ class Product(db.Model):
     price = db.Column(db.Float, nullable=False)
     category = db.Column(db.String(50), nullable=False)
     score = db.Column(db.Float, nullable=True)
+    affiliate_offer = db.relationship("AffiliateOffer", uselist=False, lazy="selectin")
+
+    @property
+    def comparison_price(self):
+        if self.affiliate_offer and not self.affiliate_offer.price_confirmed:
+            return None
+        return self.price
+
+
+class AffiliateOffer(db.Model):
+    __tablename__ = "affiliate_offers"
+
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), primary_key=True)
+    url = db.Column(db.Text, nullable=True)
+    price_confirmed = db.Column(db.Boolean, nullable=False, default=False)
 
 
 class Listing(db.Model):
