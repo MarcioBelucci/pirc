@@ -1,0 +1,12 @@
+{% macro product_image(product) %}
+    <div class="product-media">
+        {% if product.image %}
+        {% set source = product.image.source %}
+        <img src="{{ source if source.startswith('https://') else url_for('static', filename='images/products/' ~ source) }}"
+             alt="{{ product.image.alt }}" loading="lazy" decoding="async">
+        <p hidden>Imagem indisponível</p>
+        {% else %}
+        <p>Imagem ainda não cadastrada</p>
+        {% endif %}
+    </div>
+{% endmacro %}

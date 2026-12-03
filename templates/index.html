@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_product_rating.html" import product_rating %}
+{% from "_product_image.html" import product_image %}
 
 {% block title %}Compare antes de comprar | ShopWise{% endblock %}
 {% block styles %}
@@ -33,6 +34,7 @@
                 <div class="product-grid">
                     {% for product in products %}
                     <article class="product-card">
+                        {{ product_image(product) }}
                         <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
                         <p>{{ product.description }}</p>
                         <p>Preço: {{ product.comparison_price | brl }}</p>

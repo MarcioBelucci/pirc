@@ -25,6 +25,7 @@ NOTEBOOK_SPECIFICATIONS = {
 }
 
 CATEGORY_LABELS = {
+    "toy": "Brinquedos",
     "keyboard": "Teclados",
     "notebook": "Notebooks",
     "phone": "Celulares",

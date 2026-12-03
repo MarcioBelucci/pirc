@@ -2,13 +2,15 @@ import json
 import re
 from math import isfinite
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import click
+from flask import current_app
 from flask.cli import AppGroup
 from sqlalchemy.exc import IntegrityError
 
 from affiliate_offers import validate_affiliate_url
-from models import AffiliateOffer, CatalogEntry, Listing, NotebookSpecification, Product, db
+from models import AffiliateOffer, CatalogEntry, Listing, NotebookSpecification, Product, ProductImage, db
 
 
 catalog_cli = AppGroup("catalog")
@@ -23,14 +25,17 @@ def read_catalog(path):
     except (OSError, ValueError) as error:
         raise click.ClickException(f"Não foi possível ler o catálogo: {error}") from None
     if not isinstance(records, list) or not records:
-        raise click.ClickException("O catálogo deve conter uma lista de notebooks.")
+        raise click.ClickException("O catálogo deve conter uma lista de produtos.")
 
     keys = set()
     for index, record in enumerate(records, 1):
         prefix = f"Entrada {index}"
         if (not isinstance(record, dict) or not REQUIRED_FIELDS <= record.keys()
-                or record.keys() - REQUIRED_FIELDS - {"listing_id"}):
+                or record.keys() - REQUIRED_FIELDS - {"listing_id", "image", "category"}):
             raise click.ClickException(f"{prefix}: campos de catálogo inválidos.")
+        category = record.get("category", "notebook")
+        if not isinstance(category, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,49}", category):
+            raise click.ClickException(f"{prefix}: categoria inválida.")
         key = record["key"]
         if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,99}", key) or key in keys:
             raise click.ClickException(f"{prefix}: chave inválida ou duplicada.")
@@ -60,19 +65,50 @@ def read_catalog(path):
                 or any(value is not None and (not isinstance(value, str) or len(value) > 100)
                        for value in specs.values())):
             raise click.ClickException(f"{prefix}: especificações inválidas.")
+        image = record.get("image")
+        if image is not None:
+            validate_product_image(image, prefix)
     return records
 
 
-def import_notebook(record):
+def validate_product_image(image, prefix):
+    if not isinstance(image, dict) or image.keys() not in ({"filename", "alt"}, {"url", "alt"}):
+        raise click.ClickException(f"{prefix}: informe filename ou url, junto com alt.")
+    alt = image["alt"]
+    if not isinstance(alt, str) or not alt.strip() or len(alt) > 200:
+        raise click.ClickException(f"{prefix}: texto alternativo inválido.")
+    if "url" in image:
+        url = image["url"]
+        if (not isinstance(url, str) or not url.startswith("https://") or len(url) > 2048
+                or any(ord(char) < 33 or char.isspace() for char in url)):
+            raise click.ClickException(f"{prefix}: URL de imagem inválida.")
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            raise click.ClickException(f"{prefix}: URL de imagem inválida.") from None
+        if (parsed.scheme != "https" or parsed.netloc.lower() != "http2.mlstatic.com"
+                or not re.fullmatch(r"/[a-zA-Z0-9_.-]+\.(webp|avif|png|jpg|jpeg)", parsed.path)
+                or parsed.fragment):
+            raise click.ClickException(f"{prefix}: informe uma URL HTTPS direta de imagem do Mercado Livre.")
+        return
+    filename = image["filename"]
+    if not isinstance(filename, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,149}\.(webp|avif|png|jpg|jpeg)", filename):
+        raise click.ClickException(f"{prefix}: nome de arquivo de imagem inválido.")
+    if not (Path(current_app.static_folder) / "images" / "products" / filename).is_file():
+        raise click.ClickException(f"{prefix}: imagem não encontrada em static/images/products: {filename}")
+
+
+def import_product(record):
     key = record["key"]
+    category = record.get("category", "notebook")
     entry = db.session.get(CatalogEntry, key)
     if entry is None:
         matches = db.session.scalars(
-            db.select(Product).filter_by(name=record["name"], category="notebook").limit(2)
+            db.select(Product).filter_by(name=record["name"], category=category).limit(2)
         ).all()
         if len(matches) > 1:
             raise click.ClickException(f"Mais de um cadastro corresponde a {record['name']}.")
-        product = matches[0] if matches else Product(category="notebook")
+        product = matches[0] if matches else Product()
         if matches and db.session.scalar(db.select(CatalogEntry).filter_by(product_id=product.id)):
             raise click.ClickException(f"{record['name']} já tem outra chave de catálogo.")
     else:
@@ -81,6 +117,7 @@ def import_notebook(record):
             raise click.ClickException(f"O produto vinculado à chave {key} não existe.")
 
     product.name = record["name"]
+    product.category = category
     product.description = record["description"]
     product.price = record["price"] if record["price"] is not None else 0
     db.session.add(product)
@@ -91,9 +128,20 @@ def import_notebook(record):
     db.session.merge(AffiliateOffer(
         product_id=product.id, url=record["affiliate_url"], price_confirmed=record["price"] is not None
     ))
-    db.session.merge(NotebookSpecification(
-        product_id=product.id, **{field: record["specifications"].get(field) for field in SPEC_FIELDS}
-    ))
+    if category == "notebook":
+        db.session.merge(NotebookSpecification(
+            product_id=product.id, **{field: record["specifications"].get(field) for field in SPEC_FIELDS}
+        ))
+    if "image" in record:
+        if record["image"] is None:
+            image = db.session.get(ProductImage, product.id)
+            if image is not None:
+                db.session.delete(image)
+        else:
+            image = record["image"]
+            db.session.merge(ProductImage(
+                product_id=product.id, source=image.get("url") or image["filename"], alt=image["alt"]
+            ))
     external_id = record.get("listing_id")
     if external_id:
         listing = db.session.scalar(
@@ -108,13 +156,13 @@ def import_notebook(record):
 @catalog_cli.command("import")
 @click.argument("path", type=click.Path(dir_okay=False, path_type=Path), default=DEFAULT_CATALOG)
 def import_catalog(path):
-    """Import the notebook catalog into the configured database."""
+    """Import the product catalog into the configured database."""
     records = read_catalog(path)
     db.create_all()
     try:
         with db.session.begin():
             for record in records:
-                import_notebook(record)
+                import_product(record)
     except IntegrityError:
         raise click.ClickException("Conflito de cadastro. A importação foi revertida.") from None
-    click.echo(f"Catálogo importado: {len(records)} notebook(s).")
+    click.echo(f"Catálogo importado: {len(records)} produto(s).")

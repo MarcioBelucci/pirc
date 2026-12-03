@@ -12,12 +12,22 @@ class Product(db.Model):
     category = db.Column(db.String(50), nullable=False)
     score = db.Column(db.Float, nullable=True)
     affiliate_offer = db.relationship("AffiliateOffer", uselist=False, lazy="selectin")
+    image = db.relationship("ProductImage", uselist=False, lazy="selectin")
 
     @property
     def comparison_price(self):
         if self.affiliate_offer and not self.affiliate_offer.price_confirmed:
             return None
         return self.price
+
+
+class ProductImage(db.Model):
+    __tablename__ = "product_images"
+
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), primary_key=True)
+    # Keep the existing SQLite column name for previously imported local images.
+    source = db.Column("filename", db.Text, nullable=False)
+    alt = db.Column(db.String(200), nullable=False)
 
 
 class AffiliateOffer(db.Model):

@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% from "_product_rating.html" import product_rating %}
+{% from "_product_image.html" import product_image %}
 
 {% block title %}{{ product.name }} | ShopWise{% endblock %}
 
 {% block content %}
     <h1>{{ product.name }}</h1>
+    {{ product_image(product) }}
     <p>{{ product.description }}</p>
     <p>Preço: {{ product.comparison_price | brl }}</p>
     <p>Categoria: {{ product.category }}</p>

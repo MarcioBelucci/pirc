@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_product_rating.html" import product_rating %}
+{% from "_product_image.html" import product_image %}
 
 {% block title %}Comparação de produtos | ShopWise{% endblock %}
 {% block description %}Compare especificações, avaliações e ofertas dos produtos selecionados no ShopWise.{% endblock %}
@@ -56,6 +57,7 @@
         <div class="product-grid compare-container">
             {% for product in products %}
             <div class="product-card">
+                {{ product_image(product) }}
                 <h3>{{ product.name }}</h3>
                 {% if product.id == winner_id %}
                 <p><strong>Maior nota final</strong></p>

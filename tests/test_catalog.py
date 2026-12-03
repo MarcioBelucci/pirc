@@ -1,4 +1,5 @@
 import json
+from base64 import b64decode
 import tempfile
 import unittest
 from datetime import datetime
@@ -30,7 +31,13 @@ class CatalogTests(unittest.TestCase):
             result = self.run_import()
             self.assertEqual(result.exit_code, 0, result.output)
         products = db.session.scalars(db.select(Product).order_by(Product.id)).all()
-        self.assertEqual(len(products), 2)
+        self.assertEqual(len(products), 3)
+        sonic = products[2]
+        self.assertEqual(sonic.category, "toy")
+        self.assertIn(
+            'src="https://http2.mlstatic.com/D_NQ_NP_2X_676174-MLA121230688187_112026-F.webp"',
+            app.test_client().get(f"/product/{sonic.id}").get_data(as_text=True),
+        )
         original_id = products[0].id
         body = app.test_client().get(f"/compare?ids={original_id},{products[1].id}").get_data(as_text=True)
         for text in ("Intel Core i5-13420H", "Intel Core i3-N305", "https://meli.la/2ijDmGu", "https://meli.la/1qbHAqg"):
@@ -51,7 +58,7 @@ class CatalogTests(unittest.TestCase):
         home = client.get("/").get_data(as_text=True)
         self.assertIn('href="/compare/acer-vs-asus"', home)
         self.assertIn("<legend>Notebooks</legend>", home)
-        self.assertEqual(db.session.scalar(db.select(db.func.count(Listing.id))), 1)
+        self.assertEqual(db.session.scalar(db.select(db.func.count(Listing.id))), 2)
 
         records = json.loads(DEFAULT_CATALOG.read_text(encoding="utf-8"))
         directory = self.enterContext(tempfile.TemporaryDirectory())
@@ -87,4 +94,42 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(db.session.get(CatalogEntry, "acer-aspire-go-15-ag15-71p-54pd").product_id, 50)
         self.assertEqual(db.session.get(Listing, 20).product_id, 50)
         self.assertEqual(db.session.get(Listing, 20).observations[0].amount_cents, 199900)
-        self.assertEqual(db.session.scalar(db.select(db.func.count(Product.id))), 2)
+        self.assertEqual(db.session.scalar(db.select(db.func.count(Product.id))), 3)
+
+    def test_product_image_import_and_rendering(self):
+        directory = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.addCleanup(setattr, app, "static_folder", app.static_folder)
+        app.static_folder = str(directory)
+        images = directory / "images" / "products"
+        images.mkdir(parents=True)
+        image = images / "notebook.png"
+        records = json.loads(DEFAULT_CATALOG.read_text(encoding="utf-8"))
+        records[0]["image"] = {"filename": image.name, "alt": "Notebook visto de frente"}
+        path = directory / "catalog.json"
+        path.write_text(json.dumps(records), encoding="utf-8")
+
+        missing = self.run_import(path)
+        self.assertNotEqual(missing.exit_code, 0)
+        self.assertIn("imagem não encontrada", missing.output)
+        image.write_bytes(b64decode(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII="
+        ))
+        result = self.run_import(path)
+        self.assertEqual(result.exit_code, 0, result.output)
+        client = app.test_client()
+        for route in ("/", "/compare/acer-vs-asus", "/product/1"):
+            with self.subTest(route=route):
+                response = client.get(route)
+                self.assertEqual(response.status_code, 200)
+                body = response.get_data(as_text=True)
+                self.assertIn('src="/static/images/products/notebook.png"', body)
+                self.assertIn('alt="Notebook visto de frente"', body)
+        with client.get("/static/images/products/notebook.png") as response:
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.data, image.read_bytes())
+
+        records[0]["image"] = None
+        path.write_text(json.dumps(records), encoding="utf-8")
+        result = self.run_import(path)
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertIn("Imagem ainda não cadastrada", client.get("/product/1").get_data(as_text=True))

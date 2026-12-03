@@ -27,5 +27,19 @@
       "display": "15,6 pol. Full HD",
       "operating_system": "Linux KeepOS"
     }
+  },
+  {
+    "key": "sonic-kit-5-bonecos-10cm",
+    "name": "Kit Sonic com 5 bonecos articulados",
+    "category": "toy",
+    "description": "Kit com cinco bonecos articulados da coleção Sonic, de 10 cm.",
+    "price": null,
+    "affiliate_url": "https://meli.la/1oi7KPu",
+    "listing_id": "MLB5179496596",
+    "specifications": {},
+    "image": {
+      "url": "https://http2.mlstatic.com/D_NQ_NP_2X_676174-MLA121230688187_112026-F.webp",
+      "alt": "Kit Sonic com cinco bonecos articulados"
+    }
   }
 ]
