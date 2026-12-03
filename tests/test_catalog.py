@@ -26,6 +26,20 @@ class CatalogTests(unittest.TestCase):
         db.session.remove()
         return self.runner.invoke(args=["catalog", "import", *([str(path)] if path else [])])
 
+    def test_launch_import_only_includes_notebooks(self):
+        for _ in range(2):
+            result = self.runner.invoke(args=["catalog", "import", "--category", "notebook"])
+            self.assertEqual(result.exit_code, 0, result.output)
+        products = db.session.scalars(db.select(Product)).all()
+        self.assertEqual(len(products), 2)
+        self.assertTrue(all(product.category == "notebook" for product in products))
+        self.assertTrue(all(product.comparison_price is None for product in products))
+        client = app.test_client()
+        self.assertNotIn("Kit Sonic", client.get("/").get_data(as_text=True))
+        response = client.get("/compare/acer-vs-asus")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_data(as_text=True).count('rel="sponsored"'), 2)
+
     def test_fresh_database_import_repeats_and_updates_by_key(self):
         for _ in range(2):
             result = self.run_import()

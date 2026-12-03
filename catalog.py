@@ -155,9 +155,14 @@ def import_product(record):
 
 @catalog_cli.command("import")
 @click.argument("path", type=click.Path(dir_okay=False, path_type=Path), default=DEFAULT_CATALOG)
-def import_catalog(path):
+@click.option("--category", help="Import only products in this category.")
+def import_catalog(path, category):
     """Import the product catalog into the configured database."""
     records = read_catalog(path)
+    if category is not None:
+        records = [record for record in records if record.get("category", "notebook") == category]
+        if not records:
+            raise click.ClickException(f"Nenhum produto encontrado na categoria {category}.")
     db.create_all()
     try:
         with db.session.begin():

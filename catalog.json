@@ -6,6 +6,10 @@
     "price": null,
     "affiliate_url": "https://meli.la/2ijDmGu",
     "listing_id": "MLB8010118088",
+    "image": {
+      "url": "https://http2.mlstatic.com/D_NQ_NP_2X_662896-MLA115989272635_082026-F.webp",
+      "alt": "Notebook Acer Aspire Go 15 AG15-71P-54PD"
+    },
     "specifications": {
       "processor": "Intel Core i5-13420H",
       "memory": "8 GB",
@@ -20,6 +24,10 @@
     "description": "Intel Core i3-N305, 4 GB de RAM, SSD de 256 GB, tela Full HD de 15,6 polegadas e Linux KeepOS.",
     "price": null,
     "affiliate_url": "https://meli.la/1qbHAqg",
+    "image": {
+      "url": "https://http2.mlstatic.com/D_NQ_NP_2X_717894-MLA100005232963_122025-F.webp",
+      "alt": "Notebook ASUS Vivobook Go E1504GA-NJ447"
+    },
     "specifications": {
       "processor": "Intel Core i3-N305",
       "memory": "4 GB",
