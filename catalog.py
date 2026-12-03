@@ -10,12 +10,12 @@ from flask.cli import AppGroup
 from sqlalchemy.exc import IntegrityError
 
 from affiliate_offers import validate_affiliate_url
-from models import AffiliateOffer, CatalogEntry, Listing, NotebookSpecification, Product, ProductImage, db
+from models import AffiliateOffer, CatalogEntry, Listing, Product, ProductImage, db
+from specifications import SPECIFICATIONS
 
 
 catalog_cli = AppGroup("catalog")
 DEFAULT_CATALOG = Path(__file__).with_name("catalog.json")
-SPEC_FIELDS = ("processor", "memory", "storage", "display", "operating_system")
 REQUIRED_FIELDS = {"key", "name", "description", "price", "affiliate_url", "specifications"}
 
 
@@ -61,7 +61,8 @@ def read_catalog(path):
         ):
             raise click.ClickException(f"{prefix}: ID do anúncio inválido.")
         specs = record["specifications"]
-        if (not isinstance(specs, dict) or specs.keys() - set(SPEC_FIELDS)
+        _, fields = SPECIFICATIONS.get(category, (None, {}))
+        if (not isinstance(specs, dict) or specs.keys() - fields.keys()
                 or any(value is not None and (not isinstance(value, str) or len(value) > 100)
                        for value in specs.values())):
             raise click.ClickException(f"{prefix}: especificações inválidas.")
@@ -128,9 +129,10 @@ def import_product(record):
     db.session.merge(AffiliateOffer(
         product_id=product.id, url=record["affiliate_url"], price_confirmed=record["price"] is not None
     ))
-    if category == "notebook":
-        db.session.merge(NotebookSpecification(
-            product_id=product.id, **{field: record["specifications"].get(field) for field in SPEC_FIELDS}
+    if category in SPECIFICATIONS:
+        model, fields = SPECIFICATIONS[category]
+        db.session.merge(model(
+            product_id=product.id, **{field: record["specifications"].get(field) for field in fields}
         ))
     if "image" in record:
         if record["image"] is None:

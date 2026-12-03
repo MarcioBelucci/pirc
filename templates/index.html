@@ -26,13 +26,17 @@
     {% endif %}
     <section id="categorias" class="catalog-section" aria-labelledby="catalog-title">
         <h2 id="catalog-title">Categorias</h2>
-        {% for category, products in product_groups.items() %}
+        {% for group, types in catalog_groups.items() %}
+        <section class="catalog-supergroup">
+            <h3>{{ group }}</h3>
+            {% for category, label in types.items() %}
+            {% set products = product_groups[category] %}
             <section class="catalog-category">
                 <header class="category-bar">
-                    <h3>{{ category_labels.get(category, category) }}</h3>
+                    <h4>{{ label }}</h4>
                     {% if products | length >= 2 %}
                     <button class="action" type="button" data-compare-category="{{ category }}"
-                            aria-label="Comparar {{ category_labels.get(category, category) }}"
+                            aria-label="Comparar {{ label }}"
                             aria-haspopup="dialog" aria-controls="comparison-dialog">Comparar</button>
                     {% endif %}
                 </header>
@@ -40,13 +44,15 @@
                     {% for product in products %}
                     <article class="product-card">
                         {{ product_image(product) }}
-                        <h4><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h4>
+                        <h5><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h5>
                         <p>Preço: {{ product.comparison_price | brl }}</p>
                         {{ product_rating(product.score) }}
                     </article>
                     {% endfor %}
                 </div>
             </section>
+            {% endfor %}
+        </section>
         {% endfor %}
     </section>
 
@@ -61,7 +67,7 @@
             <div class="dialog-options">
                 {% for category, products in product_groups.items() if products | length >= 2 %}
                 <fieldset data-options-category="{{ category }}" hidden disabled>
-                    <legend>{{ category_labels.get(category, category) }}</legend>
+                    <legend>{{ type_labels[category] }}</legend>
                     {% for product in products %}
                     <label class="dialog-option">
                         <input type="checkbox" name="ids" value="{{ product.id }}">

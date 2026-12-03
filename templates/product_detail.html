@@ -9,8 +9,19 @@
     {{ product_image(product) }}
     <p>{{ product.description }}</p>
     <p>Preço: {{ product.comparison_price | brl }}</p>
-    <p>Categoria: {{ product.category }}</p>
+    <p>Tipo: {{ type_label }}</p>
     {{ product_rating(product.score) }}
+    {% if specification_rows %}
+    <section class="price-history" aria-labelledby="product-specifications">
+        <h2 id="product-specifications">Ficha técnica</h2>
+        <dl class="product-card">
+            {% for label, value in specification_rows.items() %}
+            <dt><strong>{{ label }}</strong></dt>
+            <dd>{{ value or "Não informado" }}</dd>
+            {% endfor %}
+        </dl>
+    </section>
+    {% endif %}
     <section class="price-history" aria-labelledby="price-history-title">
         <h2 id="price-history-title">Histórico de preços</h2>
         {% for listing in listings %}

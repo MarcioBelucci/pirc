@@ -2,6 +2,21 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+
+class Category(db.Model):
+    __tablename__ = "categories"
+
+    slug = db.Column(db.String(50), primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+
+
+class CategoryPlacement(db.Model):
+    __tablename__ = "category_placements"
+
+    type_slug = db.Column(db.String(50), db.ForeignKey("categories.slug"), primary_key=True)
+    group_slug = db.Column(db.String(30), nullable=False)
+
+
 class Product(db.Model):
     __tablename__ = "products"
 
@@ -54,6 +69,15 @@ class NotebookSpecification(db.Model):
     storage = db.Column(db.String(100))
     display = db.Column(db.String(100))
     operating_system = db.Column(db.String(100))
+
+
+class ToySpecification(db.Model):
+    __tablename__ = "toy_specifications"
+
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), primary_key=True)
+    pieces = db.Column(db.String(100))
+    size = db.Column(db.String(100))
+    suggested_age = db.Column(db.String(100))
 
 
 class Listing(db.Model):

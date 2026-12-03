@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Novo tipo de produto | ShopWise{% endblock %}
+
+{% block admin_content %}
+    <h1>Novo tipo de produto</h1>
+    <form method="post" class="product-card admin-form admin-login">
+        <input type="hidden" name="csrf" value="{{ session.admin_csrf }}">
+        <label for="category-group">Categoria</label>
+        <select id="category-group" name="group" required>
+            <option value="">Selecione</option>
+            {% for slug, label in groups.items() %}
+            <option value="{{ slug }}"{% if group == slug %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <label for="category-name">Nome do tipo</label>
+        <input id="category-name" name="name" value="{{ name }}" maxlength="100" required>
+        <button class="action" type="submit">Cadastrar tipo</button>
+    </form>
+{% endblock %}

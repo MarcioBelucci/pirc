@@ -27,7 +27,7 @@
     {% if specification_rows %}
     <section class="specifications">
         <table>
-            <caption>Especificações dos notebooks</caption>
+            <caption>Especificações · {{ type_label }}</caption>
             <thead>
                 <tr>
                     <th scope="col">Característica</th>
@@ -69,7 +69,7 @@
                 {% else %}
                 <p>Nota de preço: {{ price_scores[product.id] }}</p>
                 {% endif %}
-                <p>Categoria: {{ product.category }}</p>
+                <p>Tipo: {{ type_label }}</p>
                 {{ product_rating(product.score) }}
                 {% if price_scores[product.id] is none %}
                 <p class="inactive">Nota final: Indisponível</p>

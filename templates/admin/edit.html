@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% from "_product_image.html" import product_image %}
+
+{% block title %}{{ "Novo produto" if creating else "Editar " ~ product.name }} | ShopWise{% endblock %}
+{% block scripts %}
+    <script src="{{ url_for('static', filename='scripts/admin-specifications.js') }}" defer></script>
+{% endblock %}
+
+{% block admin_content %}
+    <h1>{{ "Novo produto" if creating else "Editar produto" }}</h1>
+    {% if not creating %}
+    <p><a href="{{ url_for('product_detail', product_id=product.id) }}">Ver {{ product.name }} na vitrine</a></p>
+    <p>As alterações são salvas neste banco. Importar o catálogo novamente pode sobrescrever campos definidos no JSON.</p>
+    {% endif %}
+    <form method="post" class="admin-form">
+        <input type="hidden" name="csrf" value="{{ session.admin_csrf }}">
+        <fieldset class="product-card">
+            <legend>Produto</legend>
+            <label for="name">Nome</label>
+            <input id="name" name="name" value="{{ values.name }}" maxlength="100" required>
+            <label for="description">Descrição</label>
+            <textarea id="description" name="description" rows="4" maxlength="10000" required>{{ values.description }}</textarea>
+            <label for="category">Tipo de produto</label>
+            <select id="category" name="category" required>
+                <option value="">Selecione</option>
+                {% for group, choices in choice_groups.items() %}
+                <optgroup label="{{ group }}">
+                    {% for slug, name in choices | dictsort(by="value") %}
+                    <option value="{{ slug }}"{% if values.category == slug %} selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </optgroup>
+                {% endfor %}
+            </select>
+        </fieldset>
+        {% for product_type, fields in spec_groups.items() %}
+        <fieldset class="product-card" data-specification-type="{{ product_type }}">
+            <legend>{{ "Ficha técnica de notebook" if product_type == "notebook" else "Ficha técnica de figuras e bonecos" }}</legend>
+            {% for field, label in fields.items() %}
+            <label for="{{ field }}">{{ label }}</label>
+            <input id="{{ field }}" name="{{ field }}" value="{{ values[field] }}" maxlength="100">
+            {% endfor %}
+        </fieldset>
+        {% endfor %}
+        <fieldset class="product-card">
+            <legend>Imagem</legend>
+            {% if not creating %}{{ product_image(product) }}{% endif %}
+            <label for="image-source">URL da imagem ou nome do arquivo local</label>
+            <input id="image-source" name="image_source" value="{{ values.image_source }}" maxlength="2048" aria-describedby="image-help">
+            <p id="image-help">Use uma imagem autorizada. Para remover a foto, deixe os dois campos vazios.</p>
+            <label for="image-alt">Texto alternativo</label>
+            <input id="image-alt" name="image_alt" value="{{ values.image_alt }}" maxlength="200">
+        </fieldset>
+        <fieldset class="product-card">
+            <legend>Oferta</legend>
+            <label for="affiliate-url">Link de afiliado</label>
+            <input id="affiliate-url" name="affiliate_url" type="url" value="{{ values.affiliate_url }}">
+            <label for="price">Preço confirmado em reais</label>
+            <input id="price" name="price" inputmode="decimal" value="{{ values.price }}" aria-describedby="price-help">
+            <p id="price-help">Deixe vazio se o preço estiver indisponível.</p>
+        </fieldset>
+        <button class="action" type="submit">{{ "Cadastrar produto" if creating else "Salvar alterações" }}</button>
+    </form>
+{% endblock %}

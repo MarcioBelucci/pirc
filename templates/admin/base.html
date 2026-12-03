@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+    <nav class="admin-nav" aria-label="Administração">
+        {% if session.get("admin") %}
+        <a href="{{ url_for('admin.products') }}">Produtos</a>
+        <a href="{{ url_for('admin.new_product') }}">Novo produto</a>
+        <a href="{{ url_for('admin.new_category') }}">Novo tipo</a>
+        <form method="post" action="{{ url_for('admin.logout') }}">
+            <input type="hidden" name="csrf" value="{{ session.admin_csrf }}">
+            <button class="admin-secondary" type="submit">Sair</button>
+        </form>
+        {% endif %}
+    </nav>
+    {% for message in get_flashed_messages() %}
+    <p class="admin-status" role="status">{{ message }}</p>
+    {% endfor %}
+    {% if error %}
+    <p class="admin-error" role="alert">{{ error }}</p>
+    {% endif %}
+    {% block admin_content %}{% endblock %}
+{% endblock %}

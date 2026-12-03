@@ -44,7 +44,10 @@
     "price": null,
     "affiliate_url": "https://meli.la/1oi7KPu",
     "listing_id": "MLB5179496596",
-    "specifications": {},
+    "specifications": {
+      "pieces": "5 bonecos",
+      "size": "10 cm"
+    },
     "image": {
       "url": "https://http2.mlstatic.com/D_NQ_NP_2X_676174-MLA121230688187_112026-F.webp",
       "alt": "Kit Sonic com cinco bonecos articulados"

@@ -2,11 +2,14 @@ import re
 
 from flask import Flask, render_template, abort, request
 from config import Config
-from models import db, CatalogEntry, Listing, NotebookSpecification, Product
+from models import db, CatalogEntry, Listing, Product
 from price_history import prices_cli
 from affiliate_offers import offers_cli
+from admin import admin
+from categories import grouped_types, product_types
 from catalog import catalog_cli
 from scoring import price_score, final_score, PROFILES, PROFILE_LABELS
+from specifications import SPECIFICATIONS
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -14,23 +17,9 @@ app.config.from_object(Config)
 db.init_app(app)
 app.cli.add_command(prices_cli)
 app.cli.add_command(offers_cli)
+app.register_blueprint(admin)
 app.cli.add_command(catalog_cli)
 
-NOTEBOOK_SPECIFICATIONS = {
-    "processor": "Processador",
-    "memory": "Memória RAM",
-    "storage": "Armazenamento",
-    "display": "Tela",
-    "operating_system": "Sistema operacional",
-}
-
-CATEGORY_LABELS = {
-    "toy": "Brinquedos",
-    "keyboard": "Teclados",
-    "notebook": "Notebooks",
-    "phone": "Celulares",
-    "videogame": "Videogames",
-}
 FEATURED_NOTEBOOK_KEYS = ("acer-aspire-go-15-ag15-71p-54pd", "asus-vivobook-go-e1504ga-nj447")
 
 
@@ -75,10 +64,12 @@ def home():
     groups = {}
     for product in db.session.scalars(db.select(Product).order_by(Product.category, Product.name, Product.id)):
         groups.setdefault(product.category, []).append(product)
+    visible_types = {slug: info for slug, info in product_types().items() if slug in groups}
     return render_template(
         "index.html",
         product_groups=groups,
-        category_labels=CATEGORY_LABELS,
+        catalog_groups=grouped_types(visible_types),
+        type_labels={slug: name for slug, (_, name) in visible_types.items()},
         profile_labels=PROFILE_LABELS,
         has_featured_comparison=len(featured_notebooks()) == len(FEATURED_NOTEBOOK_KEYS),
     )
@@ -99,7 +90,13 @@ def product_detail(product_id):
     listings = db.session.scalars(
         db.select(Listing).filter_by(product_id=product.id).order_by(Listing.id)
     ).all()
-    return render_template("product_detail.html", product=product, listings=listings)
+    model, fields = SPECIFICATIONS.get(product.category, (None, {}))
+    specification = db.session.get(model, product.id) if model else None
+    return render_template(
+        "product_detail.html", product=product, listings=listings,
+        type_label=product_types()[product.category][1],
+        specification_rows={label: getattr(specification, field, None) for field, label in fields.items()},
+    )
 
 @app.route("/compare")
 def compare():
@@ -154,8 +151,8 @@ def render_comparison(products, profile):
     if len({product.category for product in products}) > 1:
         return render_template(
             "error.html",
-            heading="Selecione produtos da mesma categoria",
-            message="Os produtos selecionados pertencem a categorias diferentes. Escolha de dois a três produtos da mesma categoria.",
+            heading="Selecione produtos do mesmo tipo",
+            message="Os produtos selecionados pertencem a tipos diferentes. Escolha de dois a três produtos do mesmo tipo.",
         ), 400
     confirmed_prices = [p.comparison_price for p in products if p.comparison_price is not None]
     price_bounds = (min(confirmed_prices), max(confirmed_prices)) if len(confirmed_prices) >= 2 else None
@@ -183,24 +180,28 @@ def render_comparison(products, profile):
 
     specification_rows = {}
     buying_guidance = []
-    if products[0].category == "notebook":
+    product_type = products[0].category
+    if product_type in SPECIFICATIONS:
+        model, fields = SPECIFICATIONS[product_type]
         specifications = {
             spec.product_id: spec
             for spec in db.session.scalars(
-                db.select(NotebookSpecification).where(
-                    NotebookSpecification.product_id.in_([product.id for product in products])
+                db.select(model).where(
+                    model.product_id.in_([product.id for product in products])
                 )
             )
         }
         specification_rows = {
             label: [getattr(specifications.get(product.id), field, None) for product in products]
-            for field, label in NOTEBOOK_SPECIFICATIONS.items()
+            for field, label in fields.items()
         }
-        buying_guidance = notebook_guidance(products, specifications)
+        if product_type == "notebook":
+            buying_guidance = notebook_guidance(products, specifications)
 
     return render_template(
         "compare.html",
         products=products,
+        type_label=product_types()[product_type][1],
         specification_rows=specification_rows,
         buying_guidance=buying_guidance,
         price_scores=price_scores,

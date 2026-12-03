@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Administrar produtos | ShopWise{% endblock %}
+
+{% block admin_content %}
+    <h1>Administrar produtos</h1>
+    <p>Escolha um produto para editar sua ficha, imagem e oferta.</p>
+    <ul class="admin-products">
+        {% for product in products %}
+        <li class="product-card">
+            <div>
+                <h2>{{ product.name }}</h2>
+                <p>{{ categories.get(product.category, product.category) }} · {{ product.comparison_price | brl }}</p>
+            </div>
+            <a class="action" href="{{ url_for('admin.edit_product', product_id=product.id) }}">Editar<span class="admin-sr-only"> {{ product.name }}</span></a>
+        </li>
+        {% else %}
+        <li>Nenhum produto cadastrado.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}

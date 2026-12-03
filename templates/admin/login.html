@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Entrar no painel | ShopWise{% endblock %}
+
+{% block admin_content %}
+    <h1>Painel administrativo</h1>
+    <form method="post" class="product-card admin-form admin-login">
+        <input type="hidden" name="csrf" value="{{ session.admin_csrf }}">
+        <label for="password">Senha</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="action" type="submit">Entrar</button>
+    </form>
+{% endblock %}

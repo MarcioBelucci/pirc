@@ -71,7 +71,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(featured_body.count("Preço: Indisponível"), 2)
         home = client.get("/").get_data(as_text=True)
         self.assertIn('href="/compare/acer-vs-asus"', home)
-        self.assertIn("<h3>Notebooks</h3>", home)
+        self.assertIn("<h3>Eletrônicos</h3>", home)
+        self.assertIn("<h4>Notebooks</h4>", home)
+        self.assertIn("<h3>Brinquedos</h3>", home)
+        self.assertIn("<h4>Figuras e bonecos</h4>", home)
         self.assertEqual(db.session.scalar(db.select(db.func.count(Listing.id))), 2)
 
         records = json.loads(DEFAULT_CATALOG.read_text(encoding="utf-8"))

@@ -123,7 +123,7 @@ class CompareTests(unittest.TestCase):
         response = self.client.get("/compare?ids=1,5")
         self.assertEqual(response.status_code, 400)
         body = response.get_data(as_text=True)
-        self.assertIn("categorias diferentes", body)
+        self.assertIn("tipos diferentes", body)
         self.assertIn('href="/">Voltar à seleção de produtos', body)
 
     def test_invalid_requests_and_missing_products(self):
@@ -153,8 +153,8 @@ class CompareTests(unittest.TestCase):
 
     def test_catalog_groups_products_and_hides_unavailable_featured_comparison(self):
         home = self.client.get("/").get_data(as_text=True)
-        self.assertRegex(home, r"(?s)<h3>Teclados</h3>.*?Keyboard.*?</section>")
-        self.assertRegex(home, r"(?s)<h3>Celulares</h3>.*?Phone A.*?Phone B.*?</section>")
+        self.assertRegex(home, r"(?s)<h4>Teclados</h4>.*?Keyboard.*?</section>")
+        self.assertRegex(home, r"(?s)<h4>Celulares</h4>.*?Phone A.*?Phone B.*?</section>")
         self.assertIn('data-compare-category="phone"', home)
         self.assertNotIn('data-compare-category="keyboard"', home)
         self.assertNotIn('href="/compare/acer-vs-asus"', home)
