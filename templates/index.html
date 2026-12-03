@@ -24,37 +24,65 @@
         <a class="action" href="{{ url_for('featured_comparison') }}">Ver comparação</a>
     </section>
     {% endif %}
-    <form id="categorias" class="catalog-form" action="{{ url_for('compare') }}" method="get">
-        <h2>Monte sua comparação</h2>
-        <p>Selecione de 2 a 3 produtos da mesma categoria para comparar.</p>
-
+    <section id="categorias" class="catalog-section" aria-labelledby="catalog-title">
+        <h2 id="catalog-title">Categorias</h2>
         {% for category, products in product_groups.items() %}
-            <fieldset class="catalog-category">
-                <legend>{{ category_labels.get(category, category) }}</legend>
+            <section class="catalog-category">
+                <header class="category-bar">
+                    <h3>{{ category_labels.get(category, category) }}</h3>
+                    {% if products | length >= 2 %}
+                    <button class="action" type="button" data-compare-category="{{ category }}"
+                            aria-label="Comparar {{ category_labels.get(category, category) }}"
+                            aria-haspopup="dialog" aria-controls="comparison-dialog">Comparar</button>
+                    {% endif %}
+                </header>
                 <div class="product-grid">
                     {% for product in products %}
                     <article class="product-card">
                         {{ product_image(product) }}
-                        <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
-                        <p>{{ product.description }}</p>
+                        <h4><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h4>
                         <p>Preço: {{ product.comparison_price | brl }}</p>
                         {{ product_rating(product.score) }}
-                        <label class="catalog-selection"><input type="checkbox" name="ids" value="{{ product.id }}" data-category="{{ category }}"> Selecionar produto</label>
                     </article>
                     {% endfor %}
                 </div>
-            </fieldset>
+            </section>
         {% endfor %}
+    </section>
 
-        <div class="catalog-controls">
-            <label for="comparison-profile">Perfil de comparação</label>
-            <select id="comparison-profile" name="profile">
-                {% for value, label in profile_labels.items() %}
-                <option value="{{ value }}"{% if value == "balanced" %} selected{% endif %}>{{ label }}</option>
+    <dialog class="comparison-dialog" id="comparison-dialog" aria-labelledby="dialog-title">
+        <form action="{{ url_for('compare') }}" method="get" class="dialog-form">
+            <header class="dialog-header">
+                <h2 id="dialog-title">Comparar produtos</h2>
+                <button type="button" class="dialog-close">Fechar</button>
+            </header>
+            <label for="comparison-search">Buscar produto</label>
+            <input type="search" id="comparison-search" class="dialog-input" autocomplete="off" autofocus>
+            <div class="dialog-options">
+                {% for category, products in product_groups.items() if products | length >= 2 %}
+                <fieldset data-options-category="{{ category }}" hidden disabled>
+                    <legend>{{ category_labels.get(category, category) }}</legend>
+                    {% for product in products %}
+                    <label class="dialog-option">
+                        <input type="checkbox" name="ids" value="{{ product.id }}">
+                        {% if product.image %}{{ product_image(product) }}{% endif %}
+                        <span>{{ product.name }}</span>
+                    </label>
+                    {% endfor %}
+                </fieldset>
                 {% endfor %}
-            </select>
-            <button class="action" type="submit" id="compare-btn" disabled>Comparar produtos</button>
-        </div>
-        <p class="comparison-feedback" id="comparison-feedback" role="status"></p>
-    </form>
+                <p class="dialog-empty" role="status" hidden>Nenhum produto encontrado.</p>
+            </div>
+            <footer class="dialog-footer">
+                <label for="comparison-profile">Perfil de comparação</label>
+                <select id="comparison-profile" class="dialog-input" name="profile">
+                    {% for value, label in profile_labels.items() %}
+                    <option value="{{ value }}"{% if value == "balanced" %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <p id="comparison-feedback" role="status">Selecione de 2 a 3 produtos.</p>
+                <button class="action" type="submit" id="compare-btn" disabled>Comparar produtos</button>
+            </footer>
+        </form>
+    </dialog>
 {% endblock %}

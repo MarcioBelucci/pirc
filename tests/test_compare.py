@@ -153,7 +153,9 @@ class CompareTests(unittest.TestCase):
 
     def test_catalog_groups_products_and_hides_unavailable_featured_comparison(self):
         home = self.client.get("/").get_data(as_text=True)
-        self.assertRegex(home, r"(?s)<legend>Teclados</legend>.*?Keyboard.*?</fieldset>")
-        self.assertRegex(home, r"(?s)<legend>Celulares</legend>.*?Phone A.*?Phone B.*?</fieldset>")
+        self.assertRegex(home, r"(?s)<h3>Teclados</h3>.*?Keyboard.*?</section>")
+        self.assertRegex(home, r"(?s)<h3>Celulares</h3>.*?Phone A.*?Phone B.*?</section>")
+        self.assertIn('data-compare-category="phone"', home)
+        self.assertNotIn('data-compare-category="keyboard"', home)
         self.assertNotIn('href="/compare/acer-vs-asus"', home)
         self.assertEqual(self.client.get("/compare/acer-vs-asus").status_code, 404)
