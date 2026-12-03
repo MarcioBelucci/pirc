@@ -80,6 +80,35 @@ class ToySpecification(db.Model):
     suggested_age = db.Column(db.String(100))
 
 
+class LightBulbSpecification(db.Model):
+    __tablename__ = "light_bulb_specifications"
+
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), primary_key=True)
+    luminous_flux = db.Column(db.String(100))
+    wattage = db.Column(db.String(100))
+    color_temperature = db.Column(db.String(100))
+    socket = db.Column(db.String(100))
+    voltage = db.Column(db.String(100))
+
+
+class FishingRodSpecification(db.Model):
+    __tablename__ = "fishing_rod_specifications"
+
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), primary_key=True)
+    rod_length = db.Column(db.String(100))
+    rod_action = db.Column(db.String(100))
+    line_rating = db.Column(db.String(100))
+
+
+class FishingReelSpecification(db.Model):
+    __tablename__ = "fishing_reel_specifications"
+
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), primary_key=True)
+    line_capacity = db.Column(db.String(100))
+    gear_ratio = db.Column(db.String(100))
+    max_drag = db.Column(db.String(100))
+
+
 class Listing(db.Model):
     __tablename__ = "listings"
     __table_args__ = (db.UniqueConstraint("marketplace", "external_id"),)

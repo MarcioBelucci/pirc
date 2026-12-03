@@ -32,9 +32,9 @@
                 {% endfor %}
             </select>
         </fieldset>
-        {% for product_type, fields in spec_groups.items() %}
+        {% for product_type, (label, fields) in spec_groups.items() %}
         <fieldset class="product-card" data-specification-type="{{ product_type }}">
-            <legend>{{ "Ficha técnica de notebook" if product_type == "notebook" else "Ficha técnica de figuras e bonecos" }}</legend>
+            <legend>Ficha técnica · {{ label }}</legend>
             {% for field, label in fields.items() %}
             <label for="{{ field }}">{{ label }}</label>
             <input id="{{ field }}" name="{{ field }}" value="{{ values[field] }}" maxlength="100">

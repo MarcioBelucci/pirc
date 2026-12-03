@@ -144,7 +144,7 @@ def product_form(product):
     creating = product.id is None
     types = product_types()
     context = dict(product=product, creating=creating, choice_groups=grouped_types(types),
-                   spec_groups={slug: fields for slug, (_, fields) in SPECIFICATIONS.items()})
+                   spec_groups={slug: (types[slug][1], fields) for slug, (_, fields) in SPECIFICATIONS.items()})
     values = product_values(product)
     if request.method == "GET":
         return render_template("admin/edit.html", values=values, **context)

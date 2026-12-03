@@ -115,3 +115,30 @@ class AdminTests(unittest.TestCase):
         self.assertIn("8 bonecos", body)
         self.assertIn("Não informado", body)
         self.assertNotIn("Memória RAM", body)
+
+    def test_lighting_and_fishing_specifications(self):
+        self.client.get("/admin/login")
+        self.client.post("/admin/login", data={"csrf": self.csrf(), "password": "test-password"})
+        self.client.get("/admin/products/new")
+        for product_type, field, label, value in (
+            ("light-bulb", "luminous_flux", "Fluxo luminoso", "800 lm"),
+            ("fishing-rod", "rod_length", "Comprimento", "1,80 m"),
+            ("fishing-reel", "line_capacity", "Capacidade de linha", "150 m de 0,25 mm"),
+        ):
+            with self.subTest(product_type=product_type):
+                ids = []
+                for suffix in ("A", "B"):
+                    response = self.client.post("/admin/products/new", data={
+                        "csrf": self.csrf(), "name": f"Produto {product_type} {suffix}",
+                        "description": "Produto de teste.", "category": product_type, field: value,
+                    })
+                    self.assertEqual(response.status_code, 302)
+                    ids.append(response.location.rsplit("/", 1)[-1])
+                detail = self.client.get(f"/product/{ids[0]}").get_data(as_text=True)
+                comparison = self.client.get("/compare?ids=" + ",".join(ids))
+                self.assertEqual(comparison.status_code, 200)
+                for body in (detail, comparison.get_data(as_text=True)):
+                    self.assertIn(label, body)
+                    self.assertIn(value, body)
+                    self.assertIn("Não informado", body)
+                    self.assertNotIn("Memória RAM", body)
